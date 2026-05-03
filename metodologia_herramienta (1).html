@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Metodología · Árbol + Dispersión</title>
+<!-- Aileron (body) -->
+<link href="https://fonts.cdnfonts.com/css/aileron" rel="stylesheet"/>
+<!-- Barlow Condensed (titles — sustituto de TT Supermolot Neue) + DM Mono (datos) -->
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<!-- Si tienes TT Supermolot Neue, pégala aquí:
+<style>
+  @font-face {
+    font-family: 'TT Supermolot Neue';
+    src: url('TTSupermolotNeue-Regular.woff2') format('woff2');
+    font-weight: 400;
+  }
+</style>
+Y reemplaza 'Barlow Condensed' por 'TT Supermolot Neue' en --font-display -->
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #e4e2dd;
+  --surface:   #ffffff;
+  --surface2:  #f0eeea;
+  --surface3:  #e8e6e0;
+  --ink:       #1A1916;
+  --ink2:      #4a4845;
+  --ink3:      #9A9890;
+  --blue:      #004aad;
+  --blue-20:   rgba(0,74,173,0.20);
+  --blue-12:   rgba(0,74,173,0.12);
+  --blue-07:   rgba(0,74,173,0.07);
+  --blue-bd:   rgba(0,74,173,0.35);
+  --border:    rgba(0,74,173,0.12);
+  --border2:   rgba(0,74,173,0.25);
+  --green:     #1D6B52;
+  --green-lt:  rgba(29,107,82,0.10);
+  --green-bd:  rgba(29,107,82,0.30);
+  --r:         8px;
+  --r-sm:      4px;
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body:    'Aileron', 'DM Sans', sans-serif;
+  --font-mono:    'DM Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* GRAIN OVERLAY */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.5;
+}
+
+/* ── HEADER ── */
+header {
+  border-bottom: none;
+  background: var(--blue);
+  padding: 0 48px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.logo em { font-style: normal; font-weight: 300; opacity: 0.75; }
+
+.header-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: rgba(255,255,255,0.7);
+  text-transform: uppercase;
+  border: 0.5px solid rgba(255,255,255,0.3);
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 72px 48px 56px;
+  border-bottom: 0.5px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: end;
+  animation: fadeUp 0.6s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--blue);
+  opacity: 0.6;
+  margin-bottom: 16px;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.hero h1 em { font-style: normal; font-weight: 300; opacity: 0.75; }
+
+.hero-desc {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink2);
+  line-height: 1.7;
+  max-width: 380px;
+  align-self: end;
+}
+
+.hero-desc strong { font-weight: 600; color: var(--blue); }
+
+/* ── FORMULA BOX ── */
+.formula-strip {
+  border-bottom: 0.5px solid var(--border);
+  padding: 20px 48px;
+  display: flex;
+  gap: 48px;
+  overflow-x: auto;
+  background: var(--blue-07);
+  border-top: none;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+
+.formula-item {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formula-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue);
+  opacity: 0.6;
+}
+
+.formula-eq {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--blue);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* ── MAIN ── */
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 48px 80px;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+
+/* ── STEP TABS ── */
+.steps {
+  display: flex;
+  gap: 0;
+  margin-bottom: 40px;
+  border: 0.5px solid var(--blue-bd);
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.step-btn {
+  flex: 1;
+  padding: 14px 16px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink3);
+  background: transparent;
+  border: none;
+  border-right: 0.5px solid var(--blue-20);
+  cursor: pointer;
+  transition: all 0.18s;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.step-btn:last-child { border-right: none; }
+
+.step-btn:hover { background: var(--blue-07); color: var(--blue); }
+
+.step-btn.active {
+  background: var(--blue);
+  color: #ffffff;
+}
+
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  opacity: 0.5;
+}
+
+.step-btn.active .step-num { opacity: 0.65; }
+
+/* ── PANELS ── */
+.panel { display: none; }
+.panel.active { display: block; animation: fadeUp 0.3s ease both; }
+
+/* ── AXIS CONFIG ── */
+.config-bar {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  padding: 20px 24px;
+  background: var(--blue-07);
+  border: 0.5px solid var(--blue-bd);
+  border-radius: var(--r);
+  margin-bottom: 28px;
+}
+
+.config-group { display: flex; flex-direction: column; gap: 6px; }
+
+.config-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--blue);
+  opacity: 0.7;
+}
+
+select, input[type=text] {
+  font-family: var(--font-body);
+  font-size: 13px;
+  padding: 8px 12px;
+  border: 0.5px solid var(--blue-bd);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s;
+  cursor: pointer;
+}
+
+select:focus, input[type=text]:focus { border-color: var(--blue); }
+
+/* ── OPTION CARDS ── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.opt-card {
+  background: var(--surface);
+  border: 0.5px solid var(--blue-20);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.opt-card:hover { border-color: var(--blue-bd); transform: translateY(-1px); }
+
+.opt-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.swatch {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.opt-name-input {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: transparent;
+  border: none;
+  border-bottom: 0.5px solid transparent;
+  color: var(--ink);
+  padding: 2px 0;
+  transition: border-color 0.15s;
+  cursor: text;
+}
+
+.opt-name-input:hover { border-color: var(--blue-20); }
+.opt-name-input:focus { outline: none; border-color: var(--blue); }
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.score-axis-label {
+  font-size: 11px;
+  color: var(--ink2);
+  width: 120px;
+  flex-shrink: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+input[type=range] {
+  flex: 1;
+  height: 2px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--blue-12);
+  border-radius: 2px;
+  cursor: pointer;
+  outline: none;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--blue);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+.score-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--blue);
+  width: 28px;
+  text-align: right;
+}
+
+/* ── MAP ── */
+.map-container {
+  background: var(--surface);
+  border: 0.5px solid var(--blue-bd);
+  border-radius: var(--r);
+  padding: 28px;
+  position: relative;
+}
+
+.map-hint {
+  font-size: 12px;
+  color: var(--ink3);
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.map-hint strong { color: var(--blue); font-weight: 500; }
+
+.tooltip {
+  position: absolute;
+  background: var(--blue);
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 12px 16px;
+  font-size: 12px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s;
+  z-index: 50;
+  min-width: 160px;
+  box-shadow: 0 8px 24px rgba(0,74,173,0.25);
+  color: #ffffff;
+}
+
+.tt-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: block;
+  color: #ffffff;
+}
+
+.tt-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  color: rgba(255,255,255,0.75);
+  margin-bottom: 2px;
+  font-size: 11px;
+}
+
+.tt-val { font-family: var(--font-mono); color: #ffffff; }
+
+/* ── FUSION ── */
+.fusion-block { margin-bottom: 32px; }
+
+.fusion-block-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 0.5px solid var(--blue-20);
+}
+
+.zone-pill {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--green-lt);
+  border: 0.5px solid var(--green-bd);
+  border-radius: var(--r-sm);
+  margin-bottom: 8px;
+}
+
+.zone-pill-name { font-size: 13px; font-weight: 500; }
+
+.zone-pill-scores {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--green);
+  margin-left: 4px;
+}
+
+.zone-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--green);
+  border: 0.5px solid var(--green-bd);
+  padding: 3px 9px;
+  border-radius: 20px;
+}
+
+.pair-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  background: var(--surface);
+  border: 0.5px solid var(--blue-20);
+  border-radius: var(--r-sm);
+  margin-bottom: 8px;
+  transition: border-color 0.15s, transform 0.15s;
+  cursor: default;
+}
+
+.pair-row:hover { border-color: var(--blue-bd); transform: translateX(2px); }
+
+.pair-idx {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink3);
+  width: 20px;
+}
+
+.pair-name { font-size: 13px; font-weight: 500; }
+.pair-plus { font-size: 14px; color: var(--blue); opacity: 0.5; }
+
+.pair-dist {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--blue);
+  opacity: 0.6;
+}
+
+.empty {
+  padding: 24px;
+  text-align: center;
+  color: var(--ink3);
+  font-size: 13px;
+  border: 0.5px dashed var(--blue-20);
+  border-radius: var(--r-sm);
+  line-height: 1.6;
+}
+
+/* ── NAV BUTTON ── */
+.next-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 10px 22px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--blue);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.next-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 0.5px solid var(--blue-20);
+  padding: 24px 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--blue-07);
+}
+
+.footer-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--blue);
+  opacity: 0.6;
+  letter-spacing: 0.06em;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  header, .formula-strip, .app, footer { padding-left: 20px; padding-right: 20px; }
+  .hero { grid-template-columns: 1fr; padding: 40px 20px 32px; }
+  .hero h1 { font-size: 36px; }
+  .steps { flex-direction: column; }
+  .step-btn { border-right: none; border-bottom: 0.5px solid var(--border); }
+  .step-btn:last-child { border-bottom: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="logo">Metodología <em>de Diseño</em></span>
+  <span class="header-badge">Fase 4 · Árbol + Dispersión</span>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="hero-label">Herramienta interactiva</div>
+    <h1>Árbol de<br>decisión<br><em>& dispersión</em></h1>
+  </div>
+  <p class="hero-desc">
+    El árbol genera <strong>8 opciones</strong> por bifurcación sistemática. Cada una recibe un puntaje en dos criterios. El diagrama de dispersión revela cuáles están en la <strong>zona óptima</strong> y qué pares son candidatos naturales a <strong>fusionarse</strong>.
+  </p>
+</section>
+
+<div class="formula-strip">
+  <div class="formula-item">
+    <span class="formula-label">Puntaje ponderado</span>
+    <span class="formula-eq">P = Σ (criterioᵢ × pesoᵢ) / Σ pesoᵢ</span>
+  </div>
+  <div class="formula-item">
+    <span class="formula-label">Distancia euclidiana</span>
+    <span class="formula-eq">d = √( (X₁−X₂)² + (Y₁−Y₂)² )</span>
+  </div>
+  <div class="formula-item">
+    <span class="formula-label">Zona óptima</span>
+    <span class="formula-eq">X ≥ 60  AND  Y ≥ 60</span>
+  </div>
+</div>
+
+<div class="app">
+
+  <div class="steps">
+    <button class="step-btn active" onclick="goTab(0, this)">
+      <span class="step-num">PASO 01</span>
+      Puntuar opciones
+    </button>
+    <button class="step-btn" onclick="goTab(1, this)">
+      <span class="step-num">PASO 02</span>
+      Mapa de dispersión
+    </button>
+    <button class="step-btn" onclick="goTab(2, this)">
+      <span class="step-num">PASO 03</span>
+      Candidatos a fusión
+    </button>
+  </div>
+
+  <!-- PANEL 0: SCORE -->
+  <div class="panel active" id="panel-0">
+
+    <div class="config-bar">
+      <div class="config-group">
+        <span class="config-label">Eje X — criterio horizontal</span>
+        <select id="axisX">
+          <option value="Viabilidad técnica">Viabilidad técnica</option>
+          <option value="Costo de producción">Costo de producción</option>
+          <option value="Innovación">Innovación</option>
+          <option value="Simplicidad de forma">Simplicidad de forma</option>
+          <option value="Tiempo de desarrollo">Tiempo de desarrollo</option>
+        </select>
+      </div>
+      <div class="config-group">
+        <span class="config-label">Eje Y — criterio vertical</span>
+        <select id="axisY">
+          <option value="Impacto en usuario">Impacto en usuario</option>
+          <option value="Diferenciación">Diferenciación</option>
+          <option value="Durabilidad">Durabilidad</option>
+          <option value="Accesibilidad">Accesibilidad</option>
+          <option value="Sostenibilidad">Sostenibilidad</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="cards-container"></div>
+    <button class="next-btn" onclick="goTab(1, document.querySelectorAll('.step-btn')[1])">Ver mapa de dispersión →</button>
+  </div>
+
+  <!-- PANEL 1: MAP -->
+  <div class="panel" id="panel-1">
+    <div class="map-container">
+      <svg id="scatter" viewBox="0 0 680 440" width="100%" style="display:block;"></svg>
+      <div class="tooltip" id="tooltip">
+        <span class="tt-name" id="tt-name"></span>
+        <div class="tt-row"><span id="tt-xl"></span><span class="tt-val" id="tt-xv"></span></div>
+        <div class="tt-row"><span id="tt-yl"></span><span class="tt-val" id="tt-yv"></span></div>
+      </div>
+    </div>
+    <p class="map-hint">Pasa el cursor sobre cada punto para ver sus puntajes. Las opciones dentro de la <strong>zona verde</strong> tienen alto puntaje en ambos criterios. Las que están <strong>cerca entre sí</strong> en el mapa son candidatas naturales a fusionarse.</p>
+    <button class="next-btn" onclick="goTab(2, document.querySelectorAll('.step-btn')[2])">Ver candidatos a fusión →</button>
+  </div>
+
+  <!-- PANEL 2: FUSION -->
+  <div class="panel" id="panel-2">
+    <div id="fusion-content"></div>
+  </div>
+
+</div>
+
+<footer>
+  <span class="footer-text">Metodología de Diseño Personal · Fase 4</span>
+  <span class="footer-text">Árbol de decisión en Y + Diagrama de dispersión</span>
+</footer>
+
+<script>
+/* ─── DATA ─── */
+const OPTIONS = [
+  { name: "Opción A1", x: 75, y: 80 },
+  { name: "Opción A2", x: 45, y: 65 },
+  { name: "Opción B1", x: 80, y: 55 },
+  { name: "Opción B2", x: 60, y: 72 },
+  { name: "Opción C1", x: 30, y: 40 },
+  { name: "Opción C2", x: 55, y: 85 },
+  { name: "Opción D1", x: 70, y: 60 },
+  { name: "Opción D2", x: 40, y: 75 },
+];
+
+const COLORS = [
+  '#1A6FA8','#C0392B','#1D6B52','#7D5A9E',
+  '#B8860B','#2E8B57','#A0522D','#4A5568'
+];
+
+/* ─── TABS ─── */
+function goTab(idx, btn) {
+  document.querySelectorAll('.panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (idx === 1) renderMap();
+  if (idx === 2) renderFusion();
+}
+
+/* ─── CARDS ─── */
+function getAxes() {
+  return {
+    x: document.getElementById('axisX').value,
+    y: document.getElementById('axisY').value
+  };
+}
+
+function buildCards() {
+  const { x: axX, y: axY } = getAxes();
+  const cont = document.getElementById('cards-container');
+  cont.innerHTML = '';
+  OPTIONS.forEach((opt, i) => {
+    const card = document.createElement('div');
+    card.className = 'opt-card';
+    card.innerHTML = `
+      <div class="opt-card-head">
+        <div class="swatch" style="background:${COLORS[i]}"></div>
+        <input class="opt-name-input" type="text" value="${opt.name}" data-i="${i}" oninput="OPTIONS[this.dataset.i].name=this.value"/>
+      </div>
+      <div class="score-row">
+        <span class="score-axis-label" title="${axX}">${axX}</span>
+        <input type="range" min="1" max="100" value="${opt.x}" data-i="${i}" data-axis="x" oninput="updateScore(this)"/>
+        <span class="score-num" id="xval-${i}">${opt.x}</span>
+      </div>
+      <div class="score-row">
+        <span class="score-axis-label" title="${axY}">${axY}</span>
+        <input type="range" min="1" max="100" value="${opt.y}" data-i="${i}" data-axis="y" oninput="updateScore(this)"/>
+        <span class="score-num" id="yval-${i}">${opt.y}</span>
+      </div>`;
+    cont.appendChild(card);
+  });
+}
+
+function updateScore(el) {
+  const i = +el.dataset.i, axis = el.dataset.axis;
+  OPTIONS[i][axis] = +el.value;
+  document.getElementById(`${axis}val-${i}`).textContent = el.value;
+}
+
+/* ─── MAP ─── */
+function renderMap() {
+  const svg = document.getElementById('scatter');
+  const W=680, H=440, P={l:60,r:28,t:28,b:60};
+  const PW=W-P.l-P.r, PH=H-P.t-P.b;
+  const { x: axX, y: axY } = getAxes();
+
+  const px = v => P.l + (v/100)*PW;
+  const py = v => P.t + PH - (v/100)*PH;
+
+  const gridC = 'rgba(0,74,173,0.07)';
+  const axC   = 'rgba(0,74,173,0.30)';
+  const txtC  = 'rgba(0,74,173,0.45)';
+
+  let h = `<defs>
+    <marker id="ax" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+      <path d="M0,1 L5,3 L0,5" fill="${axC}"/>
+    </marker>
+    <marker id="ay" markerWidth="6" markerHeight="6" refX="3" refY="1" orient="auto">
+      <path d="M1,6 L3,0 L5,6" fill="${axC}"/>
+    </marker>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="rgba(26,25,22,0.18)"/>
+    </filter>
+  </defs>`;
+
+  /* grid */
+  for (let i=0; i<=4; i++) {
+    const v=i*25;
+    h += `<line x1="${px(v)}" y1="${P.t}" x2="${px(v)}" y2="${P.t+PH}" stroke="${gridC}" stroke-width="1"/>`;
+    h += `<line x1="${P.l}" y1="${py(v)}" x2="${P.l+PW}" y2="${py(v)}" stroke="${gridC}" stroke-width="1"/>`;
+    if (i>0) {
+      h += `<text x="${px(v)}" y="${P.t+PH+22}" text-anchor="middle" font-size="10" font-family="DM Mono,monospace" fill="${txtC}">${v}</text>`;
+      h += `<text x="${P.l-12}" y="${py(v)+4}" text-anchor="end" font-size="10" font-family="DM Mono,monospace" fill="${txtC}">${v}</text>`;    }
+  }
+
+  /* axes */
+  h += `<line x1="${P.l}" y1="${P.t+6}" x2="${P.l}" y2="${P.t+PH}" stroke="${axC}" stroke-width="1.5" marker-start="url(#ay)"/>`;
+  h += `<line x1="${P.l}" y1="${P.t+PH}" x2="${P.l+PW-4}" y2="${P.t+PH}" stroke="${axC}" stroke-width="1.5" marker-end="url(#ax)"/>`;
+
+  /* axis labels */
+  h += `<text x="${P.l+PW/2}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="500" font-family="Aileron,DM Sans,sans-serif" fill="${txtC}">${axX}</text>`;
+  h += `<text x="14" y="${P.t+PH/2}" text-anchor="middle" font-size="12" font-weight="500" font-family="Aileron,DM Sans,sans-serif" fill="${txtC}" transform="rotate(-90,14,${P.t+PH/2})">${axY}</text>`;
+
+  /* optimal zone */
+  const zx=px(60), zy=py(100), zw=(40/100)*PW, zh=(40/100)*PH;
+  h += `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" rx="5"
+         fill="rgba(0,74,173,0.06)" stroke="rgba(0,74,173,0.28)" stroke-width="1.2" stroke-dasharray="7,4"/>`;
+  h += `<text x="${zx+zw/2}" y="${zy+20}" text-anchor="middle" font-size="11" font-weight="600"
+         font-family="Barlow Condensed,sans-serif" letter-spacing="0.05em" fill="rgba(0,74,173,0.7)">ZONA ÓPTIMA</text>`;
+
+  /* distance lines for closest pairs */
+  const pairs = [];
+  for (let i=0; i<OPTIONS.length; i++)
+    for (let j=i+1; j<OPTIONS.length; j++)
+      pairs.push({a:i,b:j,d:Math.hypot(OPTIONS[i].x-OPTIONS[j].x, OPTIONS[i].y-OPTIONS[j].y)});
+  pairs.sort((a,b)=>a.d-b.d);
+  pairs.slice(0,2).forEach(p => {
+    const a=OPTIONS[p.a], b=OPTIONS[p.b];
+    h += `<line x1="${px(a.x)}" y1="${py(a.y)}" x2="${px(b.x)}" y2="${py(b.y)}"
+           stroke="rgba(26,25,22,0.12)" stroke-width="1" stroke-dasharray="4,4"/>`;
+  });
+
+  /* dots */
+  OPTIONS.forEach((opt, i) => {
+    const cx=px(opt.x), cy=py(opt.y);
+    h += `<circle cx="${cx}" cy="${cy}" r="12" fill="${COLORS[i]}" filter="url(#shadow)"
+           data-i="${i}" style="cursor:pointer;" opacity="0.92"/>`;
+    h += `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="9" font-weight="500"
+           font-family="DM Mono,monospace" fill="white" style="pointer-events:none;">${i+1}</text>`;
+  });
+
+  /* legend */
+  OPTIONS.forEach((opt,i) => {
+    const row = Math.floor(i/4), col = i%4;
+    const lx = P.l + col*140, ly = P.t+PH+42 + row*16;
+    h += `<circle cx="${lx+5}" cy="${ly}" r="4" fill="${COLORS[i]}" opacity="0.9"/>`;
+    h += `<text x="${lx+13}" y="${ly+4}" font-size="10" font-family="Aileron,DM Sans,sans-serif" fill="${txtC}">${opt.name}</text>`;
+  });
+
+  svg.innerHTML = h;
+
+  /* tooltip */
+  const tooltip = document.getElementById('tooltip');
+  svg.querySelectorAll('circle[data-i]').forEach(c => {
+    c.addEventListener('mouseenter', e => {
+      const i = +e.target.dataset.i, opt = OPTIONS[i];
+      const sr = svg.getBoundingClientRect();
+      const cx = px(opt.x)/W*sr.width + sr.left;
+      const cy = py(opt.y)/H*sr.height + sr.top;
+      const wr = svg.parentElement.getBoundingClientRect();
+      let left = cx - wr.left + 16;
+      if (left + 170 > wr.width) left = cx - wr.left - 180;
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = (cy - wr.top - 70) + 'px';
+      document.getElementById('tt-name').textContent = opt.name;
+      document.getElementById('tt-xl').textContent = getAxes().x;
+      document.getElementById('tt-xv').textContent = opt.x;
+      document.getElementById('tt-yl').textContent = getAxes().y;
+      document.getElementById('tt-yv').textContent = opt.y;
+      tooltip.style.opacity = '1';
+    });
+    c.addEventListener('mouseleave', () => tooltip.style.opacity = '0');
+  });
+}
+
+/* ─── FUSION ─── */
+function renderFusion() {
+  const { x: axX, y: axY } = getAxes();
+  const cont = document.getElementById('fusion-content');
+  cont.innerHTML = '';
+
+  /* zone block */
+  const inZone = OPTIONS.filter(o => o.x >= 60 && o.y >= 60);
+  const b1 = document.createElement('div');
+  b1.className = 'fusion-block';
+  b1.innerHTML = `<div class="fusion-block-title">En la zona óptima — alto puntaje en ambos criterios</div>`;
+  if (!inZone.length) {
+    b1.innerHTML += `<div class="empty">Ninguna opción alcanza la zona óptima todavía.<br>Ajusta los puntajes en el Paso 01.</div>`;
+  } else {
+    inZone.forEach(o => {
+      const i = OPTIONS.indexOf(o);
+      b1.innerHTML += `<div class="zone-pill">
+        <div class="swatch" style="background:${COLORS[i]}"></div>
+        <span class="zone-pill-name">${o.name}</span>
+        <span class="zone-pill-scores">${axX}: ${o.x} · ${axY}: ${o.y}</span>
+        <span class="zone-badge">zona óptima</span>
+      </div>`;
+    });
+  }
+  cont.appendChild(b1);
+
+  /* pairs block */
+  const pairs = [];
+  for (let i=0; i<OPTIONS.length; i++)
+    for (let j=i+1; j<OPTIONS.length; j++)
+      pairs.push({a:i, b:j, d: Math.hypot(OPTIONS[i].x-OPTIONS[j].x, OPTIONS[i].y-OPTIONS[j].y)});
+  pairs.sort((a,b)=>a.d-b.d);
+
+  const b2 = document.createElement('div');
+  b2.className = 'fusion-block';
+  b2.innerHTML = `<div class="fusion-block-title">Pares más cercanos en el mapa — candidatos a fusión</div>`;
+  pairs.slice(0,4).forEach((p,idx) => {
+    const a=OPTIONS[p.a], b=OPTIONS[p.b];
+    b2.innerHTML += `<div class="pair-row">
+      <span class="pair-idx">${idx+1}.</span>
+      <div class="swatch" style="background:${COLORS[p.a]}"></div>
+      <span class="pair-name">${a.name}</span>
+      <span class="pair-plus">+</span>
+      <div class="swatch" style="background:${COLORS[p.b]}"></div>
+      <span class="pair-name">${b.name}</span>
+      <span class="pair-dist">dist. ${Math.round(p.d)}</span>
+    </div>`;
+  });
+  cont.appendChild(b2);
+
+  /* formula reminder */
+  const b3 = document.createElement('div');
+  b3.innerHTML = `<div style="padding:18px 20px;background:var(--blue-07);border:0.5px solid var(--blue-bd);border-radius:var(--r);">
+    <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--blue);opacity:0.7;margin-bottom:10px;">Recordatorio — fórmula de distancia</div>
+    <span style="font-family:var(--font-mono);font-size:13px;color:var(--blue);font-weight:500;">d = √( (X₁−X₂)² + (Y₁−Y₂)² )</span>
+    <p style="font-size:12px;color:var(--ink3);margin-top:8px;line-height:1.6;">Menor distancia = mayor similitud en el mapa = mejor candidato a fusión.</p>
+  </div>`;
+  cont.appendChild(b3);
+}
+
+/* ─── INIT ─── */
+document.getElementById('axisX').addEventListener('change', buildCards);
+document.getElementById('axisY').addEventListener('change', buildCards);
+buildCards();
+</script>
+</body>
+</html>
